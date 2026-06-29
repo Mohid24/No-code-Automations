@@ -1,0 +1,1613 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Meeting Schedule",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Title",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Attendees",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Status",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Scheduled"
+                  },
+                  {
+                    "option": "Done"
+                  },
+                  {
+                    "option": "Cancelled"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Attendees_Gmail",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Gist",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Time",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Operation ",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Add"
+                  },
+                  {
+                    "option": "Update"
+                  },
+                  {
+                    "option": "Cancel"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Duration",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "30 minutes"
+                  },
+                  {
+                    "option": "60 minutes"
+                  },
+                  {
+                    "option": "75 minutes"
+                  },
+                  {
+                    "option": "90 minutes"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "ID"
+            },
+            {
+              "fieldLabel": "Enter Your Mail address : ",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        -336
+      ],
+      "id": "97c4a65a-7445-4d57-b835-5cf0eb1227fa",
+      "name": "On form submission",
+      "webhookId": "72e445b8-7b52-462f-ad83-830ffd0e6dcc",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const attendees = $input.first().json.Attendees_Gmail || \"\";\n\n// Split by comma OR whitespace\nconst entries = attendees\n  .split(/[,\\s]+/)\n  .map(e => e.trim())\n  .filter(e => e.length > 0);\n\n// Email regex\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\nconst validEmails = [];\nconst invalidEntries = [];\n\n// Validate entries\nfor (const entry of entries) {\n  if (emailRegex.test(entry)) {\n    validEmails.push(entry);\n  } else {\n    invalidEntries.push(entry);\n  }\n}\n\n// True ONLY if all entries are valid\nconst result = invalidEntries.length === 0 && validEmails.length > 0;\n\nreturn [\n  {\n    json: {\n      result,\n      validEmails,\n      invalidEntries\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -336
+      ],
+      "id": "d89e2e42-ec0d-4a3c-9e91-a559d7319f97",
+      "name": "Email_Checker"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7800130d-0cee-4319-889a-218bb73b90b2",
+              "leftValue": "={{ $json.result }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        -336
+      ],
+      "id": "79663ea7-8b11-4dd2-9e7a-1831ba6d9898",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "=Invlaid Entries",
+        "completionMessage": "={{ $('Email_Checker').item.json.invalidEntries }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        672,
+        -240
+      ],
+      "id": "8e74ec7b-ef1e-4a9c-9e8c-a5ac97beff00",
+      "name": "Form",
+      "webhookId": "27b0032f-bb72-46b5-a0df-3637062f3332"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a571efdb-4c95-42c3-9377-71413827bae2",
+              "name": "Title",
+              "value": "={{ $('On form submission').item.json.Title }}",
+              "type": "string"
+            },
+            {
+              "id": "8e34e4a2-b0a7-4c1a-bf50-0bec539a1e28",
+              "name": "Attendees",
+              "value": "={{ $('On form submission').item.json.Attendees }}",
+              "type": "string"
+            },
+            {
+              "id": "754d5b89-0172-421c-83ad-bda6fc9aa043",
+              "name": "Status",
+              "value": "={{ $('On form submission').item.json.Status }}",
+              "type": "string"
+            },
+            {
+              "id": "82097d28-f373-4edc-a678-7270cbf55741",
+              "name": "Attendees_Gmail",
+              "value": "={{ $('On form submission').item.json.Attendees_Gmail }}",
+              "type": "string"
+            },
+            {
+              "id": "ef2d3b61-d9de-45e4-9018-eee04572ba3e",
+              "name": "Duration",
+              "value": "={{ $('On form submission').item.json.Duration }}",
+              "type": "string"
+            },
+            {
+              "id": "af2f1e7a-f09a-4c2b-ba02-d829eee86081",
+              "name": "ID",
+              "value": "={{ $('On form submission').item.json.ID }}",
+              "type": "string"
+            },
+            {
+              "id": "e885e2b8-723b-42a4-897e-b1876c54b217",
+              "name": "Date/Time",
+              "value": "={{ $('On form submission').item.json.Date }}T{{ $('On form submission').item.json.Time }}:00.000Z",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        672,
+        -432
+      ],
+      "id": "5d03594a-5b7e-4d3e-96a2-0260ac16f270",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $json.ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        -720
+      ],
+      "id": "3ff988da-13cf-42de-b59a-86cdc45cf9e8",
+      "name": "Get_data_1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Cuz4SHiKohhk0c6H",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Not ID_Exists.",
+        "completionMessage": "ID is not given. Meeting cannot be cancelled.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1344,
+        -528
+      ],
+      "id": "d9c13b5c-4880-4a47-a7d3-e5c282f1eb0d",
+      "name": "Form1",
+      "webhookId": "50635fd8-4b49-4a89-803e-b9917e085fad"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Meeting Not Found.",
+        "completionMessage": "Your Given ID do not match with IDs given for your meetings.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        -624
+      ],
+      "id": "806da9e1-15b5-45c6-aefa-7f06e5b865cb",
+      "name": "Form2",
+      "webhookId": "1f72c1cd-9ce6-4621-ab01-ec2dfc0089dd"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.ID }}",
+            "Status": "Cancelled",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "Date/Time",
+              "displayName": "Date/Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Duration(mins)",
+              "displayName": "Duration(mins)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees",
+              "displayName": "Attendees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees_Gmails",
+              "displayName": "Attendees_Gmails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gist",
+              "displayName": "Gist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        -816
+      ],
+      "id": "5930ce9a-25e2-4b17-b703-8860f116103d",
+      "name": "Update_row_Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Cuz4SHiKohhk0c6H",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Meeting Cancelled Successfully.",
+        "completionMessage": "Your meeting has been cancelled successfully. You will get a mail in few seconds.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2016,
+        -816
+      ],
+      "id": "d81aa317-be6f-4db6-abd0-99b01639deb1",
+      "name": "Form3",
+      "webhookId": "8bdadfe6-5062-43df-8597-a9843ce14c44"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Enter Your Mail address : '] }}",
+        "subject": "Meeting Cancelled",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2592,
+        -816
+      ],
+      "id": "d9d5bc13-8f29-4e9b-b781-913f1715f71e",
+      "name": "Send a message",
+      "webhookId": "393fb6a0-8605-452d-807f-879e9b9da5be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oY6NiAZx9GJxccIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=I want to send mail message to the user. you can fetch his name from his mail. {{ $('On form submission').item.json['Enter Your Mail address : '] }}. telling hime that his meeting has cancelled with this provided data by him.\nMeeting ID = {{ $('On form submission').item.json.Title }}\nTime = {{ $('On form submission').item.json.Time }}\nAttendees = {{ $('On form submission').item.json.Attendees }}\nStatus Cancelled\nmake this mail a quick ready a professional message. I will not edit this. just forwardd it to my user. So do all things by yourself."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2240,
+        -816
+      ],
+      "id": "e70f93cd-a16a-4522-82c5-541cb2fde7b0",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Teu0JQHxvlGznSyg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "460d9422-4cfb-443e-a85d-c4656e0bdf9b",
+              "leftValue": "={{ $('On form submission').item.json['Operation '] }}",
+              "rightValue": "Cancel",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        896,
+        -432
+      ],
+      "id": "3c783429-3e53-4b66-8c6c-6b2c55bd5cc7",
+      "name": "Cancelation_Check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1511b6a3-1f51-41b3-a3f9-bd62825e7c54",
+              "leftValue": "={{ $('On form submission').item.json['Operation '] }}",
+              "rightValue": "Add",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -240
+      ],
+      "id": "69c15099-83ee-433c-8395-29a57d5fd550",
+      "name": "Add_Update_Check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d1d32a81-cd0a-4bca-8645-627de43d7c53",
+              "leftValue": "={{ $('On form submission').item.json.ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        -624
+      ],
+      "id": "554ac17a-cf26-4113-bfd3-b1286c964463",
+      "name": "Id_Check"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f5949e84-a53d-4d73-8f1b-262fa5c603ba",
+              "leftValue": "={{ $items().length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1568,
+        -720
+      ],
+      "id": "55715ea5-4181-40c3-9119-5523cece150a",
+      "name": "ID_Match_Check"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Meeting record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "StartTime",
+              "lookupValue": "={{ $json.startTime }}"
+            },
+            {
+              "lookupColumn": "Endtime",
+              "lookupValue": "={{ $json.endTime }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1568,
+        -336
+      ],
+      "id": "be26b2e6-47cc-400e-be6d-c9646e75c27c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Cuz4SHiKohhk0c6H",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const dateTime = $json[\"Date/Time\"];\nconst duration = parseInt($json.Duration || \"60\");\n\nif (!dateTime) {\n  throw new Error(\"Missing Date/Time field\");\n}\n\n// Convert to date\nconst startTime = new Date(dateTime);\n\n// End time = start + duration\nconst endTime = new Date(startTime.getTime() + duration * 60000);\n\nreturn [\n  {\n    json: {\n      ...$json,\n      startTime: startTime.toISOString(),\n      endTime: endTime.toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1344,
+        -336
+      ],
+      "id": "08baf09b-4d85-4ecb-a5ce-82e735ebd9e6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const meetings = $input.all();\n\nlet conflict = false;\n\nfor (const m of meetings) {\n  if (m.json.startTime === $json.startTime) {\n    conflict = true;\n  }\n}\n\nreturn [{ json: { ...$json, conflict } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1792,
+        -336
+      ],
+      "id": "e76ee7dd-666c-4a11-9e33-2c327e40f319",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8",
+          "mode": "list",
+          "cachedResultName": "Meeting logger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1443777262,
+          "mode": "list",
+          "cachedResultName": "Meeting Scheduled",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=1443777262"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "StartTime": "={{ $('Code in JavaScript').item.json.startTime }}",
+            "Endtime": "={{ $('Code in JavaScript').item.json.endTime }}",
+            "Title": "={{ $('Code in JavaScript').item.json.Title }}",
+            "Attendees": "={{ $('Code in JavaScript').item.json.Attendees }}",
+            "Attendees_Gmails": "={{ $('Code in JavaScript').item.json.Attendees_Gmail }}",
+            "Status": "={{ $('Code in JavaScript').item.json.Status }}",
+            "Gist": "={{ $('On form submission').item.json.Gist }}",
+            "ID": "={{ $('Code in JavaScript').item.json.ID }}"
+          },
+          "matchingColumns": [
+            "ID"
+          ],
+          "schema": [
+            {
+              "id": "StartTime",
+              "displayName": "StartTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Endtime",
+              "displayName": "Endtime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees",
+              "displayName": "Attendees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees_Gmails",
+              "displayName": "Attendees_Gmails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gist",
+              "displayName": "Gist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2304,
+        -528
+      ],
+      "id": "0031b80e-1c37-45ea-84b7-a5e26fe409f1",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VJKG3GCLNnn4bdu1",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6795672e-d177-42c3-b98c-d54cbe3bd84e",
+              "leftValue": "={{ $json.conflict }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2016,
+        -336
+      ],
+      "id": "df9c6f3b-cff5-4109-998f-e1cc40a8b267",
+      "name": "Meeting_Time_Conflict_Checker"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Meeting Conflict",
+        "completionMessage": "Sorry! There isn't any timetable arrangement available for you in the schedule.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2304,
+        -240
+      ],
+      "id": "5399b36d-c36d-406a-be7e-3479111e6d57",
+      "name": "Form4",
+      "webhookId": "a8886c2e-134c-4cc1-9198-d4cb4cf06a3b"
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Meeting Added Successfully.",
+        "completionMessage": "=Successfully! The meeting has been added to your schedule.\nMeeting ID:  {{ $('Code in JavaScript1').item.json.ID }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        2592,
+        -528
+      ],
+      "id": "ba0d8108-13c3-43f1-80d9-5fc3264dae82",
+      "name": "Form5",
+      "webhookId": "8a987842-0ccc-4e1d-8b4d-1aa03dcc23f8"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Code in JavaScript2').item.json.emailsString }}",
+        "subject": "Meeting Invitation",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3408,
+        -608
+      ],
+      "id": "55b8d0bb-8e1d-40c2-ba0b-8eb8c866bac1",
+      "name": "Send a message1",
+      "webhookId": "393fb6a0-8605-452d-807f-879e9b9da5be",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "oY6NiAZx9GJxccIY",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.Attendees_Gmails || \"\";\n\n// Convert line breaks into array\nconst emails = raw\n  .split(/\\r?\\n/)   // handles \\r\\n and \\n\n  .map(e => e.trim())\n  .filter(e => e.includes(\"@\"));\n\n// Option 1: comma-separated string (for Gmail node)\nconst emailsString = emails.join(\",\");\n\n// Option 2: keep array (for looping)\nreturn [\n  {\n    json: {\n      ...$json,\n      emails,\n      emailsString\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2816,
+        -528
+      ],
+      "id": "7ea5895a-1b13-4eb2-9817-8827631d875f",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Meeting record",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ID",
+              "lookupValue": "={{ $('Cancelation_Check').item.json.ID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        -48
+      ],
+      "id": "1a5c66a4-e368-43a5-9c83-7c159d1efe6d",
+      "name": "data reading",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Cuz4SHiKohhk0c6H",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "466b9ec8-89f3-4803-87f8-3de5993ef3f6",
+              "leftValue": "={{ $items().length }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1568,
+        -48
+      ],
+      "id": "550e3038-d5c1-41dc-b553-722f8d256b4a",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Title",
+              "defaultValue": "={{ $('On form submission').item.json.Title }}"
+            },
+            {
+              "fieldLabel": "Attendees",
+              "defaultValue": "={{ $('On form submission').item.json.Attendees }}"
+            },
+            {
+              "fieldLabel": "Status",
+              "defaultValue": "={{ $('On form submission').item.json.Status }}"
+            },
+            {
+              "fieldLabel": "Attendees Gmails",
+              "defaultValue": "={{ $('On form submission').item.json.Attendees_Gmail }}"
+            },
+            {
+              "fieldLabel": "Gist",
+              "defaultValue": "={{ $('On form submission').item.json.Gist }}"
+            },
+            {
+              "fieldLabel": "Date",
+              "defaultValue": "={{ $('On form submission').item.json.Date }}"
+            },
+            {
+              "fieldLabel": "Time",
+              "defaultValue": "={{ $('On form submission').item.json.Time }}"
+            },
+            {
+              "fieldLabel": "Operation",
+              "defaultValue": "={{ $('On form submission').item.json['Operation '] }}"
+            },
+            {
+              "fieldLabel": "Duration",
+              "defaultValue": "={{ $('On form submission').item.json.Duration }}"
+            },
+            {
+              "fieldLabel": "ID",
+              "defaultValue": "={{ $('On form submission').item.json.ID }}"
+            },
+            {
+              "fieldLabel": "Enter Your mail address : ",
+              "defaultValue": "={{ $('On form submission').item.json['Enter Your Mail address : '] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1792,
+        -48
+      ],
+      "id": "8caab3be-eaf2-48ce-8a29-55435f1c14ad",
+      "name": "Form6",
+      "webhookId": "8ddb2f9b-50ae-4bab-8505-e8bfb14ee5e7"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit?usp=drivesdk",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1128376400,
+          "mode": "list",
+          "cachedResultName": "UPDATED Meetings Scheduled data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19jto_PLsamMmOVsigbVB5z9gWjme41sE9WCfhbycUl8/edit#gid=1128376400"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "StartTime": "={{ $json.startTime }}",
+            "Endtime": "={{ $json.endTime }}",
+            "Title": "={{ $json.Title }}",
+            "Attendees": "={{ $json.Attendees }}",
+            "Attendees_Gmails": "={{ $json['Attendees Gmails'] }}",
+            "Gist": "={{ $json.Gist }}",
+            "Status": "={{ $json.Status }}",
+            "ID": "={{ $json.ID }}",
+            "row_number": 2
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "StartTime",
+              "displayName": "StartTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Endtime",
+              "displayName": "Endtime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees",
+              "displayName": "Attendees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attendees_Gmails",
+              "displayName": "Attendees_Gmails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Gist",
+              "displayName": "Gist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2304,
+        -48
+      ],
+      "id": "9e2efb4b-9ac2-47dc-ac3a-570aebc4db56",
+      "name": "Update row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VJKG3GCLNnn4bdu1",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dateTime = $('Edit Fields').first().json['Date/Time'];\nconst duration = parseInt($json.Duration || \"60\");\n\nif (!dateTime) {\n  throw new Error(\"Missing Date/Time field\");\n}\n\n// Convert to date\nconst startTime = new Date(dateTime);\n\n// End time = start + duration\nconst endTime = new Date(startTime.getTime() + duration * 60000);\n\nreturn [\n  {\n    json: {\n      ...$json,\n      startTime: startTime.toISOString(),\n      endTime: endTime.toISOString()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        -48
+      ],
+      "id": "5c6018ac-d552-49a4-96a3-9fbc754179a1",
+      "name": "Strt t & End T Gen"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the professional  meeting invitation email to the attendess. Fill all the requisities on you own.\n {{ $json.Gist }}\n{{ $json.Title }}\n{{ $json.StartTime }}\n{{ $json.Endtime }}\n{{ $json.ID }}",
+        "options": {
+          "systemMessage": "You are a Professional."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3056,
+        -624
+      ],
+      "id": "e24a298f-b459-4bd1-9b86-cea44b99b60a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        3056,
+        -400
+      ],
+      "id": "fec3a5d9-68f0-4578-bffe-6fc8c4b9ca69",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Teu0JQHxvlGznSyg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Email_Checker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email_Checker": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Cancelation_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_data_1": {
+      "main": [
+        [
+          {
+            "node": "ID_Match_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update_row_Status": {
+      "main": [
+        [
+          {
+            "node": "Form3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form3": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancelation_Check": {
+      "main": [
+        [
+          {
+            "node": "Id_Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add_Update_Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Id_Check": {
+      "main": [
+        [
+          {
+            "node": "Get_data_1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ID_Match_Check": {
+      "main": [
+        [
+          {
+            "node": "Update_row_Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add_Update_Check": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "data reading",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Meeting_Time_Conflict_Checker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Meeting_Time_Conflict_Checker": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Form5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form5": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "data reading": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Form6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form6": {
+      "main": [
+        [
+          {
+            "node": "Strt t & End T Gen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Strt t & End T Gen": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "61557fd0-aeec-4fa7-902e-4ad5b03d509f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "054f3d04122930cdf195b12f89c97f497fa41948450e1fb9015e446e3f8b7677"
+  },
+  "nodeGroups": [],
+  "id": "QNpb1CZ9g8qz7zSS",
+  "tags": []
+}
